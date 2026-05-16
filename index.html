@@ -113,55 +113,77 @@
   }
   .hint-link:hover { color: var(--verde-claro); }
 
-  /* ── CONTROLES / FILTROS ── */
-  .controls-wrapper {
-    flex-shrink: 0;
-    overflow: hidden;
-    max-height: 48px;
-    transition: max-height 0.28s cubic-bezier(0.4,0,0.2,1),
-                opacity     0.22s ease;
-    opacity: 1;
-  }
-  .controls-wrapper.collapsed {
-    max-height: 0;
-    opacity: 0;
-  }
-  .controls {
-    background: var(--cinza-med); border-bottom: 1px solid var(--cinza-borda);
-    padding: 6px 18px; display: flex; align-items: center;
-    gap: 5px; flex-wrap: wrap;
-  }
-  /* Botão toggle na upload-bar */
-  .toggle-filter-btn {
-    display: none; /* aparece só após CSV carregado */
+  /* ── PAINÉIS FLUTUANTES (filtros + resumo) ── */
+  /* Botões de toggle no header da upload-bar */
+  .panel-toggle-btn {
+    display: none;
     align-items: center; gap: 5px;
     background: #3a4038; border: 1.5px solid var(--cinza-borda);
     border-radius: 6px; padding: 4px 11px; cursor: pointer;
     font-size: 0.68rem; color: #c4d4c4; font-family: 'Inter', sans-serif;
-    transition: all 0.16s; white-space: nowrap; flex-shrink: 0;
+    transition: all 0.16s; white-space: nowrap; flex-shrink: 0; user-select: none;
   }
-  .toggle-filter-btn:hover { border-color: var(--verde-claro); color: var(--branco); }
-  .toggle-filter-btn.visible { display: flex; }
-  .toggle-filter-btn .arrow {
-    display: inline-block;
-    transition: transform 0.25s ease;
-    font-style: normal;
+  .panel-toggle-btn:hover { border-color: var(--verde-claro); color: var(--branco); }
+  .panel-toggle-btn.visible { display: flex; }
+  .panel-toggle-btn.on { border-color: var(--verde-claro); background: rgba(76,175,90,0.14); color: var(--branco); }
+
+  /* Janela flutuante base */
+  .float-panel {
+    position: absolute; z-index: 500;
+    background: rgba(22,27,22,0.96);
+    border: 1px solid var(--cinza-borda);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 28px rgba(0,0,0,0.40);
+    backdrop-filter: blur(10px);
+    overflow: hidden;
+    /* animação de entrada/saída */
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    opacity: 1; transform: scale(1);
+    transform-origin: bottom left; /* sobrescrito por CSS individual */
   }
-  .toggle-filter-btn.collapsed-state .arrow { transform: rotate(-180deg); }
-  .legend-label {
-    font-size: 0.64rem; color: var(--texto-sec);
-    text-transform: uppercase; letter-spacing: 0.06em; margin-right: 2px;
+  #panel-filtros { transform-origin: bottom left; }
+  #panel-resumo  { transform-origin: bottom right; }
+  .float-panel.hidden {
+    opacity: 0; transform: scale(0.92);
+    pointer-events: none;
   }
+
+  /* Cabeçalho arrastável do painel */
+  .fp-header {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 10px 6px;
+    background: rgba(45,122,58,0.18);
+    border-bottom: 1px solid var(--cinza-borda);
+    cursor: move; user-select: none;
+  }
+  .fp-header-title {
+    font-family: 'Syne', sans-serif; font-size: 0.62rem;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--texto-sec); flex: 1;
+  }
+  .fp-close {
+    background: none; border: none; color: var(--texto-sec);
+    cursor: pointer; font-size: 0.85rem; line-height: 1;
+    padding: 1px 3px; border-radius: 3px; transition: all 0.14s;
+  }
+  .fp-close:hover { background: rgba(255,255,255,0.1); color: var(--branco); }
+
+  /* ── PAINEL FILTROS — canto inferior esquerdo ── */
+  #panel-filtros { bottom: 22px; left: 14px; min-width: 190px; max-width: 280px; }
+  .fp-filter-body { padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 5px; }
   .legend-btn {
-    display: flex; align-items: center; gap: 5px;
-    background: #3a4038; border: 1.5px solid transparent;
-    border-radius: 20px; padding: 3px 10px; cursor: pointer;
-    font-size: 0.68rem; color: #c4d4c4; font-family: 'Inter', sans-serif;
-    transition: all 0.16s;
+    display: flex; align-items: center; gap: 6px;
+    background: #2e3430; border: 1.5px solid transparent;
+    border-radius: 7px; padding: 5px 9px; cursor: pointer;
+    font-size: 0.69rem; color: #c4d4c4; font-family: 'Inter', sans-serif;
+    transition: all 0.14s; text-align: left; width: 100%;
   }
-  .legend-btn:hover { border-color: var(--verde-claro); color: var(--branco); }
-  .legend-btn.active { border-color: var(--verde-claro); background: rgba(76,175,90,0.14); color: var(--branco); }
+  .legend-btn:hover { border-color: var(--verde-claro); color: var(--branco); background: #343c34; }
+  .legend-btn.active { border-color: var(--verde-claro); background: rgba(76,175,90,0.13); color: var(--branco); }
   .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.25); }
+
+  /* ── PAINEL RESUMO — canto inferior direito ── */
+  #panel-resumo { bottom: 22px; right: 14px; min-width: 195px; }
 
   /* O Leaflet posiciona .leaflet-marker-icon com margin-left/margin-top
      calculados do iconAnchor — não sobrescrever essas margens.
@@ -203,18 +225,8 @@
     margin: 1px 1px 0 0; font-weight: 500;
   }
 
-  /* ── PAINEL LATERAL ── */
-  .side-panel {
-    position: absolute; bottom: 26px; right: 10px; z-index: 500;
-    background: rgba(26,30,26,0.93); border: 1px solid var(--cinza-borda);
-    border-radius: var(--radius); padding: 10px 13px; min-width: 195px;
-    backdrop-filter: blur(8px);
-  }
-  .side-panel h4 {
-    font-family: 'Syne', sans-serif; font-size: 0.63rem;
-    text-transform: uppercase; letter-spacing: 0.1em; color: var(--texto-sec);
-    margin-bottom: 8px; border-bottom: 1px solid var(--cinza-borda); padding-bottom: 5px;
-  }
+  /* ── PAINEL RESUMO (conteúdo interno) ── */
+  .fp-resumo-body { padding: 9px 12px 11px; }
   .panel-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 0.68rem; }
   .panel-row:last-child { margin-bottom: 0; }
   .panel-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
@@ -288,9 +300,10 @@
     .header-stats { display: none; }
     header { padding: 8px 12px; gap: 10px; }
     .header-text h1 { font-size: 0.9rem; }
-    .side-panel { bottom: 10px; right: 6px; padding: 8px 10px; min-width: 150px; }
     .upload-bar { padding: 6px 12px; }
     .hint-link { display: none; }
+    #panel-filtros { left: 6px; bottom: 10px; max-width: 200px; }
+    #panel-resumo  { right: 6px; bottom: 10px; min-width: 155px; }
   }
 </style>
 </head>
@@ -322,40 +335,49 @@
     <span class="fi-name" id="file-name">Nenhum arquivo carregado</span>
   </div>
   <div class="status-badge idle" id="status-badge">⬤ Aguardando</div>
-  <button class="toggle-filter-btn" id="toggle-filter-btn" onclick="toggleFiltros()" title="Mostrar/ocultar filtros">
-    <i class="arrow">▲</i> Filtros
+  <button class="panel-toggle-btn" id="btn-toggle-filtros" onclick="togglePanel('panel-filtros','btn-toggle-filtros')" title="Mostrar/ocultar filtros">
+    🔍 Filtros
   </button>
-  <span class="hint-link" onclick="abrirModal()">❓ Estrutura esperada do CSV</span>
-</div>
-
-<!-- FILTROS (colapsável) -->
-<div class="controls-wrapper" id="controls-wrapper">
-  <div class="controls" id="filter-bar" style="display:none">
-    <span class="legend-label">Filtrar por cultivo:</span>
-    <div id="filter-btns"></div>
-  </div>
+  <button class="panel-toggle-btn" id="btn-toggle-resumo" onclick="togglePanel('panel-resumo','btn-toggle-resumo')" title="Mostrar/ocultar resumo">
+    📊 Resumo
+  </button>
+  <span class="hint-link" onclick="abrirModal()">❓ Estrutura do CSV</span>
 </div>
 
 <!-- TELA DE ESPERA (antes de carregar CSV) -->
 <div id="waiting-screen">
   <div class="ws-icon">🗺️</div>
   <div class="ws-title">Mapa pronto para uso</div>
-  <div class="ws-sub">Carregue o arquivo <strong>produtores_gurupi.csv</strong> para visualizar os produtores no mapa. Qualquer edição na planilha será refletida ao recarregar o arquivo.</div>
+  <div class="ws-sub">O arquivo <strong>produtores_gurupi.csv</strong> é carregado automaticamente quando a página está num servidor (GitHub Pages). Em ambiente local, clique abaixo para selecioná-lo manualmente.</div>
   <button class="ws-btn" onclick="document.getElementById('csv-input').click()">⬆ Selecionar CSV</button>
 </div>
 
 <!-- MAPA -->
 <div id="map"></div>
 
-<!-- PAINEL LATERAL -->
-<div class="side-panel" id="side-panel" style="display:none">
-  <h4>Resumo Visível</h4>
-  <div id="panel-rows"></div>
-  <hr class="panel-sep">
-  <div class="panel-row">
-    <div class="panel-dot" style="background:#4caf5a"></div>
-    <span class="panel-label"><strong>Total visível</strong></span>
-    <span class="panel-count" id="cnt-total">0</span>
+<!-- PAINEL FLUTUANTE — FILTROS (canto inferior esquerdo) -->
+<div class="float-panel hidden" id="panel-filtros">
+  <div class="fp-header" id="fp-filtros-header">
+    <span class="fp-header-title">🔍 Filtrar por cultivo</span>
+    <button class="fp-close" onclick="togglePanel('panel-filtros','btn-toggle-filtros')" title="Fechar">✕</button>
+  </div>
+  <div class="fp-filter-body" id="filter-btns"></div>
+</div>
+
+<!-- PAINEL FLUTUANTE — RESUMO (canto superior direito) -->
+<div class="float-panel hidden" id="panel-resumo">
+  <div class="fp-header" id="fp-resumo-header">
+    <span class="fp-header-title">📊 Resumo visível</span>
+    <button class="fp-close" onclick="togglePanel('panel-resumo','btn-toggle-resumo')" title="Fechar">✕</button>
+  </div>
+  <div class="fp-resumo-body">
+    <div id="panel-rows"></div>
+    <hr class="panel-sep">
+    <div class="panel-row">
+      <div class="panel-dot" style="background:#4caf5a"></div>
+      <span class="panel-label"><strong>Total visível</strong></span>
+      <span class="panel-count" id="cnt-total">0</span>
+    </div>
   </div>
 </div>
 
@@ -666,9 +688,8 @@ function renderizarMapa(dados) {
     bounds.push([lat, lng]);
   });
 
-  map.fitBounds(bounds, { padding:[48,48] });
-
-  // Monta filtros dinamicamente
+  // Monta filtros e painel ANTES do fitBounds: eles alteram a altura do
+  // container #map, e o Leaflet precisa das dimensoes finais para o fit correto.
   const categorias = [...new Set(marcadores.map(m => m._cultivo))].sort();
   montarFiltros(categorias);
   montarPainel(categorias);
@@ -677,44 +698,57 @@ function renderizarMapa(dados) {
   document.getElementById('stat-categ').textContent = categorias.length;
   atualizarContagens(marcadores);
 
-  setStatus('ok', `✔ ${validos.length} produtores carregados`);
+  setStatus('ok', `\u2714 ${validos.length} produtores carregados`);
+
+  // Dois frames de RAF garantem que o browser finalizou o layout
+  // (barra de filtros visivel, painel lateral renderizado) antes de medir
+  // o container e calcular o enquadramento otimo.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      map.invalidateSize({ animate: false });
+      map.fitBounds(bounds, {
+        padding: [32, 32],
+        maxZoom: 17,
+        animate: true,
+        duration: 0.6
+      });
+    });
+  });
 }
 
 // ══════════════════════════════════════════════════════════════════
 //  FILTROS DINÂMICOS
 // ══════════════════════════════════════════════════════════════════
 function montarFiltros(categorias) {
-  const bar   = document.getElementById('filter-bar');
-  const btns  = document.getElementById('filter-btns');
-  const wrap  = document.getElementById('controls-wrapper');
-  const tbtn  = document.getElementById('toggle-filter-btn');
-
-  bar.style.display = 'flex';
-  wrap.classList.remove('collapsed'); // garante visível ao (re)carregar CSV
-  tbtn.classList.add('visible');
-  tbtn.classList.remove('collapsed-state');
+  const btns = document.getElementById('filter-btns');
   btns.innerHTML = '';
 
-  const mkBtn = (label, val) => {
+  const mkBtn = (label, v) => {
     const b = document.createElement('button');
-    b.className = 'legend-btn' + (val === 'todos' ? ' active' : '');
-    const cor = val === 'todos' ? '#4caf5a' : getCor(val);
+    b.className = 'legend-btn' + (v === 'todos' ? ' active' : '');
+    const cor = v === 'todos' ? '#4caf5a' : getCor(v);
     b.innerHTML = `<span class="legend-dot" style="background:${cor}"></span> ${label}`;
-    b.onclick = () => filtrar(val, b);
+    b.onclick = () => filtrar(v, b);
     btns.appendChild(b);
   };
 
   mkBtn('Todos', 'todos');
   categorias.forEach(c => mkBtn(c, c));
+
+  // Exibe os botões de toggle na upload-bar e abre os painéis
+  ['btn-toggle-filtros','btn-toggle-resumo'].forEach(id => {
+    const btn = document.getElementById(id);
+    btn.classList.add('visible','on');
+  });
+  document.getElementById('panel-filtros').classList.remove('hidden');
+  document.getElementById('panel-resumo').classList.remove('hidden');
 }
 
 // ══════════════════════════════════════════════════════════════════
 //  PAINEL LATERAL DINÂMICO
 // ══════════════════════════════════════════════════════════════════
 function montarPainel(categorias) {
-  const panel = document.getElementById('side-panel');
-  const rows  = document.getElementById('panel-rows');
-  panel.style.display = 'block';
+  const rows = document.getElementById('panel-rows');
   rows.innerHTML = '';
   categorias.forEach(c => {
     const cor = getCor(c);
@@ -767,7 +801,19 @@ function filtrar(cultivo, btn) {
   });
 
   atualizarContagens(visiveis);
-  if (bounds.length) map.fitBounds(bounds, { padding:[48,48] });
+  if (bounds.length) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        map.invalidateSize({ animate: false });
+        map.fitBounds(bounds, {
+          padding: [32, 32],
+          maxZoom: 17,
+          animate: true,
+          duration: 0.5
+        });
+      });
+    });
+  }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -820,17 +866,98 @@ function setStatus(tipo, texto) {
 function abrirModal()  { document.getElementById('modal-overlay').classList.add('open'); }
 function fecharModal(e){ if (e.target === document.getElementById('modal-overlay')) document.getElementById('modal-overlay').classList.remove('open'); }
 
-function toggleFiltros() {
-  const wrap = document.getElementById('controls-wrapper');
-  const btn  = document.getElementById('toggle-filter-btn');
-  const recolher = !wrap.classList.contains('collapsed');
-
-  wrap.classList.toggle('collapsed', recolher);
-  btn.classList.toggle('collapsed-state', recolher);
-
-  // Notifica o Leaflet do novo tamanho após a transição (280ms)
-  setTimeout(() => map.invalidateSize({ animate: false }), 300);
+// Abre/fecha painel flutuante e sincroniza o botão da toolbar
+function togglePanel(panelId, btnId) {
+  const panel   = document.getElementById(panelId);
+  const btn     = document.getElementById(btnId);
+  const isHidden = panel.classList.contains('hidden');
+  panel.classList.toggle('hidden', !isHidden);
+  btn.classList.toggle('on', isHidden);
 }
+
+// Arrasto dos painéis flutuantes
+function makeDraggable(panel, handle) {
+  let ox = 0, oy = 0, sx = 0, sy = 0;
+
+  handle.addEventListener('mousedown', startDrag);
+  handle.addEventListener('touchstart', e => startDrag(e.touches[0]), { passive: true });
+
+  function startDrag(e) {
+    e.preventDefault && e.preventDefault();
+    sx = e.clientX; sy = e.clientY;
+    const r = panel.getBoundingClientRect();
+    ox = r.left; oy = r.top;
+    // muda de posicionamento relativo (top/right) para absoluto (top/left)
+    panel.style.right  = 'auto';
+    panel.style.bottom = 'auto';
+    panel.style.left   = ox + 'px';
+    panel.style.top    = oy + 'px';
+    document.addEventListener('mousemove', onDrag);
+    document.addEventListener('mouseup',   stopDrag);
+    document.addEventListener('touchmove', e => onDrag(e.touches[0]), { passive: true });
+    document.addEventListener('touchend',  stopDrag);
+  }
+  function onDrag(e) {
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    const W  = window.innerWidth, H = window.innerHeight;
+    const pr = panel.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(W - pr.width,  ox + dx));
+    const ny = Math.max(0, Math.min(H - pr.height, oy + dy));
+    panel.style.left = nx + 'px';
+    panel.style.top  = ny + 'px';
+  }
+  function stopDrag() {
+    document.removeEventListener('mousemove', onDrag);
+    document.removeEventListener('mouseup',   stopDrag);
+  }
+}
+
+// Ativa arrasto e carrega CSV automaticamente ao iniciar
+document.addEventListener('DOMContentLoaded', () => {
+
+  // ── Arrasto ──────────────────────────────────────────────────────
+  makeDraggable(
+    document.getElementById('panel-filtros'),
+    document.getElementById('fp-filtros-header')
+  );
+  makeDraggable(
+    document.getElementById('panel-resumo'),
+    document.getElementById('fp-resumo-header')
+  );
+
+  // ── Carregamento automático do CSV ───────────────────────────────
+  // Quando hospedado no GitHub Pages (ou qualquer servidor HTTP),
+  // o fetch busca 'produtores_gurupi.csv' no mesmo diretório do index.html.
+  // Em ambiente local file:// o fetch é bloqueado pelo browser; nesse caso
+  // a tela de espera permanece e o usuário pode carregar o CSV manualmente.
+  const CSV_URL = 'produtores_gurupi.csv';
+
+  setStatus('idle', '⬤ Carregando CSV…');
+
+  fetch(CSV_URL)
+    .then(res => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    })
+    .then(text => {
+      document.getElementById('file-name').textContent = CSV_URL;
+      const result = Papa.parse(text, { header: true, skipEmptyLines: true });
+      if (!result.data || result.data.length === 0)
+        throw new Error('CSV vazio ou inválido');
+      const cols = Object.keys(result.data[0]);
+      if (!cols.includes('latitude') || !cols.includes('longitude'))
+        throw new Error('Colunas latitude/longitude não encontradas');
+      document.getElementById('waiting-screen').classList.add('hidden');
+      renderizarMapa(result.data);
+    })
+    .catch(err => {
+      // Falha silenciosa: mantém tela de espera para carga manual
+      setStatus('idle', '⬤ Aguardando CSV');
+      console.info('Auto-load CSV:', err.message,
+        '— use o botão "Carregar CSV" para carregar manualmente.');
+    });
+});
 
 window.addEventListener('resize', () => map.invalidateSize());
 </script>
